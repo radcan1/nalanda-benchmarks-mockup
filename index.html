@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NalandaBench — Independent benchmark for Indian domain AI</title>
+<style>
+  :root {
+    --bg: #0c0c0c;
+    --bg-card: #141414;
+    --bg-card-2: #1a1a1a;
+    --border: #2a2a2a;
+    --border-light: #222;
+    --text: #e8e8e8;
+    --text-muted: #888;
+    --text-dim: #555;
+    --accent: #c8a84b;
+    --accent-dim: rgba(200, 168, 75, 0.12);
+    --accent-dim2: rgba(200, 168, 75, 0.06);
+    --green: #4caf7d;
+    --green-dim: rgba(76, 175, 125, 0.12);
+    --red: #e05c5c;
+    --tab-active-bg: #1e1e1e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(12,12,12,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 56px;
+  }
+  .nav-logo { display: flex; flex-direction: column; gap: 1px; }
+  .nav-logo-name { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--text); }
+  .nav-logo-tag { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+  .nav-links { display: flex; align-items: center; gap: 28px; }
+  .nav-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; letter-spacing: 0.01em; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #000;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 40px; }
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--border); }
+
+  /* HERO */
+  .hero { padding: 80px 0 64px; }
+  .hero-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 42px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 20px;
+    max-width: 640px;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 540px;
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .hero-audience {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 36px;
+    max-width: 540px;
+  }
+
+  /* PULL QUOTE */
+  .pull-quote {
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+    max-width: 620px;
+  }
+  .pull-quote p {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .pull-quote p span { color: var(--accent); }
+
+  /* CTAs */
+  .cta-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 52px; }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 11px 22px;
+    border-radius: 4px;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    padding: 10px 20px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: #444; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 10px 0;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-ghost:hover { color: var(--text); }
+  .cta-divider { color: var(--text-dim); font-size: 12px; }
+
+  /* STATS PILLS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 620px;
+  }
+  .stat-pill {
+    background: var(--bg-card);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-pill .num {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .stat-pill .label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* WHY DIFFERENT */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .why-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .why-card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--accent-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .why-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .why-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* SECTION HEADERS */
+  .section-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .section-sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.65;
+  }
+
+  /* BENCHMARK TABS */
+  .bench-nav {
+    position: sticky;
+    top: 56px;
+    z-index: 50;
+    background: rgba(12,12,12,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    margin: 0 -40px;
+    padding: 0 40px;
+  }
+  .bench-tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .bench-tabs::-webkit-scrollbar { display: none; }
+  .bench-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 14px 20px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    min-width: 160px;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    text-align: left;
+  }
+  .bench-tab:hover { background: var(--accent-dim2); }
+  .bench-tab.active { border-bottom: 2px solid var(--accent); }
+  .bench-tab .tab-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .bench-tab.active .tab-name { color: var(--text); }
+  .bench-tab .tab-stat {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+  .bench-tab.active .tab-stat { color: var(--accent); }
+  .bench-tab.coming-soon { opacity: 0.4; cursor: default; }
+  .bench-tab.coming-soon:hover { background: none; }
+  .tab-badge {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-top: 2px;
+  }
+
+  /* BENCHMARK PANELS */
+  .bench-panel { display: none; padding-top: 48px; }
+  .bench-panel.active { display: block; }
+
+  .bench-header { margin-bottom: 32px; }
+  .bench-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .bench-header p { font-size: 14px; color: var(--text-muted); max-width: 580px; line-height: 1.6; }
+
+  /* KEY STAT CALLOUT */
+  .key-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    background: var(--green-dim);
+    border: 1px solid rgba(76,175,125,0.2);
+    border-radius: 6px;
+    padding: 12px 20px;
+    margin-bottom: 28px;
+  }
+  .key-stat .delta {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: -0.02em;
+  }
+  .key-stat .delta-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .key-stat .delta-label strong { color: var(--text); display: block; }
+
+  /* METHODOLOGY INLINE */
+  .methodology-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+  .methodology-box h4 {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .methodology-box p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .methodology-box a { color: var(--accent); text-decoration: none; }
+  .methodology-box a:hover { text-decoration: underline; }
+
+  /* LEADERBOARD TABLE */
+  .leaderboard-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .leaderboard-meta-left { display: flex; align-items: center; gap: 12px; }
+  .leaderboard-name {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .leaderboard-count {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .leaderboard-links { display: flex; gap: 16px; }
+  .leaderboard-links a {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leaderboard-links a:hover { color: var(--accent); }
+
+  .leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .leaderboard-table thead tr {
+    background: var(--bg-card-2);
+  }
+  .leaderboard-table th {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .leaderboard-table th.right, .leaderboard-table td.right { text-align: right; }
+  .leaderboard-table tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.1s;
+  }
+  .leaderboard-table tbody tr:last-child { border-bottom: none; }
+  .leaderboard-table tbody tr:hover { background: var(--bg-card-2); }
+  .leaderboard-table tbody tr.ours-row {
+    background: var(--accent-dim2);
+  }
+  .leaderboard-table tbody tr.ours-row:hover { background: var(--accent-dim); }
+  .leaderboard-table td {
+    padding: 13px 16px;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .rank-col {
+    width: 40px;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .model-name { font-weight: 500; }
+  .method-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .badge-ours {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(200,168,75,0.25);
+  }
+  .badge-zero {
+    background: rgba(136,136,136,0.1);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .score-col { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .score-top { color: var(--green); }
+  .delta-col {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .delta-pos { color: var(--green); }
+  .delta-neg { color: var(--red); }
+
+  .selfserve-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 8px;
+  }
+  .selfserve-note a { color: var(--text-muted); text-decoration: none; }
+  .selfserve-note a:hover { color: var(--accent); }
+
+  /* FOOTER CTA */
+  .footer-cta-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 48px;
+    text-align: center;
+  }
+  .footer-cta-section h2 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .footer-cta-section p {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto 36px;
+    line-height: 1.65;
+  }
+  .cta-tracks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .cta-track {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .cta-track h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .cta-track p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.55;
+    min-height: 52px;
+  }
+  .cta-track .btn-primary, .cta-track .btn-secondary { width: 100%; text-align: center; display: block; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-left { font-size: 12px; color: var(--text-dim); }
+  .footer-right { display: flex; gap: 24px; }
+  .footer-right a { font-size: 12px; color: var(--text-dim); text-decoration: none; }
+  .footer-right a:hover { color: var(--text-muted); }
+
+  /* ANNOTATIONS for mockup */
+  .annotation {
+    position: relative;
+    border: 2px dashed rgba(200,168,75,0.35);
+    border-radius: 6px;
+  }
+  .annotation-label {
+    position: absolute;
+    top: -11px;
+    right: 12px;
+    background: var(--accent);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .coming-soon-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    text-align: center;
+  }
+  .coming-soon-panel h3 {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .coming-soon-panel p {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 400px;
+    line-height: 1.65;
+    margin-bottom: 28px;
+  }
+  .coming-soon-badge {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+
+  /* MOCKUP NOTICE BAR */
+  .mockup-bar {
+    background: var(--accent);
+    color: #000;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- MOCKUP NOTICE -->
+<div class="mockup-bar">Design mockup — proposed improvements highlighted with dashed borders</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="nav-logo-name">Nalandadata</span>
+    <span class="nav-logo-tag">Verified reasoning data</span>
+  </div>
+  <div class="nav-links">
+    <a href="#">Research</a>
+    <a href="#" class="active">Benchmarks</a>
+    <a href="#">Solutions</a>
+    <a href="#">About</a>
+    <a href="#" class="nav-cta">Request access</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="container">
+  <section class="hero">
+    <p class="hero-eyebrow">Benchmarks</p>
+    <h1>The independent benchmark for Indian domain AI.</h1>
+
+    <p class="hero-sub">
+      NalandaBench scores models on verified, curriculum-grade reasoning — expert-authored ground truth with clean IP, built to be reproduced and cited. Independent by design: no lab owns the scorekeeper.
+    </p>
+
+    <!-- CHANGE 1: Audience framing -->
+    <div class="annotation" style="margin-bottom: 32px; padding: 4px 8px;">
+      <span class="annotation-label">Change 1 — Audience framing</span>
+      <p class="hero-audience" style="margin-bottom:0">
+        NalandaBench is the standard evaluation for AI models trained or evaluated on Indian curriculum and domain content. Submit your model to appear on the leaderboard.
+      </p>
+    </div>
+
+    <!-- CHANGE 2: Pull-quote with biggest delta -->
+    <div class="annotation" style="margin-bottom: 36px;">
+      <span class="annotation-label">Change 2 — Surface biggest delta</span>
+      <div class="pull-quote" style="margin-bottom:0">
+        <p>A fine-tuned 7B model outperforms GPT-5.1 by <span>+13.3 points</span> on Indian table recognition. Domain-specific training beats scale.</p>
+      </div>
+    </div>
+
+    <!-- CHANGE 3: Two distinct CTAs -->
+    <div class="annotation" style="margin-bottom: 44px; padding: 12px;">
+      <span class="annotation-label">Change 3 — Two distinct CTAs</span>
+      <div class="cta-group" style="margin-bottom:0">
+        <a href="#" class="btn-primary">Submit a model →</a>
+        <span class="cta-divider">or</span>
+        <a href="#" class="btn-secondary">License the dataset</a>
+        <span class="cta-divider">·</span>
+        <a href="#" class="btn-ghost">Browse on HuggingFace →</a>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill">
+        <span class="num">116,831</span>
+        <span class="label">Expert solutions<br>(JEE / NEET)</span>
+      </div>
+      <div class="stat-pill">
+        <span class="num">800</span>
+        <span class="label">Held-out eval<br>questions</span>
+      </div>
+      <div class="stat-pill">
+        <span class="num">100%</span>
+        <span class="label">Verified correct<br>answers</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- WHY DIFFERENT -->
+<div style="border-top: 1px solid var(--border);">
+<div class="container">
+  <section>
+    <p class="section-eyebrow">Why it's different</p>
+    <p class="section-title">A measurement only matters if it's neutral.</p>
+    <p class="section-sub">Every benchmark reflects the choices of the people who built it. We built NalandaBench to be the one no lab owns.</p>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-card-icon">✓</div>
+        <h3>Verified ground truth</h3>
+        <p>Expert-authored, not crowd-voted. Every item has a verified correct answer from subject-matter experts, ready for verifier-based scoring.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-card-icon">⊘</div>
+        <h3>Independent</h3>
+        <p>No lab owns the scorekeeper. NalandaBench is built to be the standard others report against — not a tool to validate our own models only.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-card-icon">↗</div>
+        <h3>Reproducible</h3>
+        <p>Open scoring rules and a public test set on HuggingFace. Any result can be independently checked against the same held-out data.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- BENCHMARKS -->
+<div style="border-top: 1px solid var(--border);">
+<div class="container">
+  <section>
+    <p class="section-eyebrow">Leaderboard</p>
+    <p class="section-title">Benchmark results.</p>
+    <p class="section-sub">Two held-out benchmarks live, with domain-specific variants in progress. Click a benchmark to view its leaderboard.</p>
+
+    <!-- CHANGE 4: Tab navigation for multiple benchmarks -->
+    <div class="annotation" style="margin-top: 32px;">
+      <span class="annotation-label">Change 4 — Benchmark tab navigator (scales to 10+ benchmarks)</span>
+      <div class="bench-nav">
+        <div class="bench-tabs">
+          <button class="bench-tab active" onclick="showTab('drishtitable', this)">
+            <span class="tab-name">DrishtiTable</span>
+            <span class="tab-stat">83.2% TEDS · +13.3pp vs GPT-5.1</span>
+          </button>
+          <button class="bench-tab" onclick="showTab('nalandabench', this)">
+            <span class="tab-name">NalandaBench V1</span>
+            <span class="tab-stat">66.8% accuracy · +6.3pp via GRPO</span>
+          </button>
+          <button class="bench-tab coming-soon" disabled>
+            <span class="tab-name">nalanda-image-vl</span>
+            <span class="tab-badge">Coming soon</span>
+          </button>
+          <button class="bench-tab coming-soon" disabled>
+            <span class="tab-name">nalanda-track-vl</span>
+            <span class="tab-badge">Coming soon</span>
+          </button>
+          <button class="bench-tab coming-soon" disabled>
+            <span class="tab-name">DrishtiTable-Budget</span>
+            <span class="tab-badge">Coming soon</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: DrishtiTable -->
+    <div class="bench-panel active" id="panel-drishtitable">
+      <div class="bench-header">
+        <h2>DrishtiTable — Table Structure Recognition</h2>
+        <p>Image → HTML table recognition on held-out Indian-textbook tables, ranked by TEDS (Tree-Edit-Distance-based Similarity). Tests a model's ability to parse the structure of tables as Indian students and researchers actually encounter them.</p>
+      </div>
+
+      <!-- Key stat callout -->
+      <div class="key-stat">
+        <span class="delta">+13.3pp</span>
+        <span class="delta-label">
+          <strong>over GPT-5.1 (zero-shot)</strong>
+          Fine-tuned 7B beats every frontier model tested
+        </span>
+      </div>
+
+      <!-- CHANGE 5: Inline methodology -->
+      <div class="annotation" style="margin-bottom: 24px;">
+        <span class="annotation-label">Change 5 — Inline methodology (no click required)</span>
+        <div class="methodology-box" style="margin-bottom:0">
+          <h4>Methodology</h4>
+          <p>135 held-out Indian-textbook tables, never seen during training. Each table is provided as an image; models output the HTML table structure. Evaluated using TEDS (Tree-Edit-Distance-based Similarity) against expert-verified ground truth HTML. The fine-tuned model was trained on DrishtiTable dataset — a domain-specific corpus of Indian educational tables not present in any public training corpus. <a href="#">Full methodology and dataset on HuggingFace →</a></p>
+        </div>
+      </div>
+
+      <div class="leaderboard-meta">
+        <div class="leaderboard-meta-left">
+          <span class="leaderboard-name">DrishtiTable · 135 held-out tables</span>
+          <span class="leaderboard-count">10 models evaluated</span>
+        </div>
+        <div class="leaderboard-links">
+          <a href="#">↗ HuggingFace dataset</a>
+          <a href="#">↗ Self-serve eval script</a>
+        </div>
+      </div>
+
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th class="rank-col">#</th>
+            <th>Model</th>
+            <th>Method</th>
+            <th class="right">TEDS</th>
+            <th class="right">S-TEDS</th>
+            <th class="right">vs best frontier</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="ours-row">
+            <td class="rank-col">1</td>
+            <td class="model-name">DrishtiTable-Qwen2.5-VL-7B</td>
+            <td><span class="method-badge badge-ours">Ours · Fine-tuned</span></td>
+            <td class="right score-col score-top">83.2%</td>
+            <td class="right score-col">89.7%</td>
+            <td class="right delta-col delta-pos">—</td>
+          </tr>
+          <tr>
+            <td class="rank-col">2</td>
+            <td class="model-name">Claude Sonnet 4.6</td>
+            <td><span class="method-badge badge-zero">Zero-shot</span></td>
+            <td class="right score-col">77.3%</td>
+            <td class="right score-col">89.2%</td>
+            <td class="right delta-col delta-neg">−5.9</td>
+          </tr>
+          <tr>
+            <td class="rank-col">3</td>
+            <td class="model-name">Claude Opus 4.8</td>
+            <td><span class="method-badge badge-zero">Zero-shot</span></td>
+            <td class="right score-col">75.5%</td>
+            <td class="right score-col">88.2%</td>
+            <td class="right delta-col delta-neg">−7.7</td>
+          </tr>
+          <tr>
+            <td class="rank-col">4</td>
+            <td class="model-name">GPT-4o</td>
+            <td><span class="method-badge badge-zero">Zero-shot</span></td>
+            <td class="right score-col">71.1%</td>
+            <td class="right score-col">84.3%</td>
+            <td class="right delta-col delta-neg">−12.1</td>
+          </tr>
+          <tr>
+            <td class="rank-col">5</td>
+            <td class="model-name">GPT-5.1</td>
+            <td><span class="method-badge badge-zero">Zero-shot</span></td>
+            <td class="right score-col">69.9%</td>
+            <td class="right score-col">83.3%</td>
+            <td class="right delta-col delta-neg">−13.3</td>
+          </tr>
+          <tr>
+            <td class="rank-col">6</td>
+            <td class="model-name">Gemini 3.1 Pro</td>
+            <td><span class="method-badge badge-zero">Zero-shot</span></td>
+            <td class="right score-col">65.7%</td>
+            <td class="right score-col">73.6%</td>
+            <td class="right delta-col delta-neg">−17.5</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- CHANGE 6: Self-serve path -->
+      <div class="annotation" style="padding: 8px 12px;">
+        <span class="annotation-label">Change 6 — Self-serve eval path</span>
+        <p class="selfserve-note" style="margin-top:0">
+          To run your model on the <strong style="color:var(--text-muted)">public test set</strong>, use the <a href="#">evaluation script on HuggingFace</a> — no form required. To submit to the <strong style="color:var(--text-muted)">held-out leaderboard</strong>, request access below.
+        </p>
+      </div>
+    </div>
+
+    <!-- PANEL: NalandaBench -->
+    <div class="bench-panel" id="panel-nalandabench">
+      <div class="bench-header">
+        <h2>NalandaBench V1 — JEE / NEET Reasoning</h2>
+        <p>MCQ accuracy on held-out JEE and NEET questions in Science and Mathematics. Tests a model's ability to reason through curriculum-grade STEM problems with verified correct answers — not pattern-matching on common training data.</p>
+      </div>
+
+      <div class="key-stat">
+        <span class="delta">+6.3pp</span>
+        <span class="delta-label">
+          <strong>via verified-reward RL (GRPO)</strong>
+          Same base model, same data — method made the difference
+        </span>
+      </div>
+
+      <div class="methodology-box" style="margin-bottom: 24px;">
+        <h4>Methodology</h4>
+        <p>800 held-out MCQ questions drawn from JEE and NEET exam papers, verified by subject-matter experts with at least two independent answer checks per item. Scored on exact-match MCQ accuracy. The held-out set has not been seen by any model during training. Plain SFT fine-tuning on the same data produced a −16pp regression; verified-reward RL (GRPO) using expert-verified answers as the reward signal produced +6.3pp. <a href="#">Full method in the case study →</a></p>
+      </div>
+
+      <div class="leaderboard-meta">
+        <div class="leaderboard-meta-left">
+          <span class="leaderboard-name">NalandaBench V1 · 800 held-out MCQs</span>
+          <span class="leaderboard-count">2 models evaluated</span>
+        </div>
+        <div class="leaderboard-links">
+          <a href="#">↗ HuggingFace dataset</a>
+          <a href="#">↗ Self-serve eval script</a>
+        </div>
+      </div>
+
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th class="rank-col">#</th>
+            <th>Model</th>
+            <th>Method</th>
+            <th class="right">Accuracy</th>
+            <th class="right">vs baseline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="ours-row">
+            <td class="rank-col">1</td>
+            <td class="model-name">Nalanda Qwen 7B GRPO</td>
+            <td><span class="method-badge badge-ours">Ours · GRPO RL</span></td>
+            <td class="right score-col score-top">66.8%</td>
+            <td class="right delta-col delta-pos">+6.3</td>
+          </tr>
+          <tr>
+            <td class="rank-col">2</td>
+            <td class="model-name">Qwen 2.5 7B Instruct</td>
+            <td><span class="method-badge badge-zero">Baseline</span></td>
+            <td class="right score-col">60.5%</td>
+            <td class="right delta-col">—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="selfserve-note">
+        To run your model on the public test set, use the <a href="#">evaluation script on HuggingFace</a> — no form required. To submit to the held-out leaderboard, request access below.
+      </p>
+    </div>
+
+    <!-- PANEL: Coming soon placeholders -->
+    <div class="bench-panel" id="panel-nalanda-image-vl">
+      <div class="coming-soon-panel">
+        <span class="coming-soon-badge">Coming soon</span>
+        <h3>nalanda-image-vl Benchmark</h3>
+        <p>A held-out evaluation on Indian curriculum science diagrams. Fine-tuned on NCERT scientific diagrams — tests visual question answering on structured educational imagery.</p>
+        <a href="#" class="btn-secondary">Notify me when live</a>
+      </div>
+    </div>
+
+  </section>
+</div>
+</div>
+
+<!-- FOOTER CTA -->
+<div style="border-top: 1px solid var(--border);">
+<div class="container">
+  <section>
+    <!-- CHANGE 7: Two distinct CTA tracks -->
+    <div class="annotation">
+      <span class="annotation-label">Change 7 — Two distinct CTA tracks, not one vague "Request access"</span>
+      <div class="footer-cta-section">
+        <h2>Get on the leaderboard.</h2>
+        <p>Two ways in — depending on whether you want to evaluate your model or license the underlying data.</p>
+        <div class="cta-tracks">
+          <div class="cta-track">
+            <h3>Submit a model</h3>
+            <p>Evaluate your model on the held-out test set and appear on the public leaderboard. Open to any model, any lab.</p>
+            <a href="#" class="btn-primary">Submit a model →</a>
+          </div>
+          <div class="cta-track">
+            <h3>License the dataset</h3>
+            <p>Access the full benchmark dataset for training, evaluation, or integration into your own pipeline.</p>
+            <a href="#" class="btn-secondary">License the dataset →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- FOOTER -->
+<div class="container">
+  <footer>
+    <span class="footer-left">© 2026 Nalandadata · Expert-authored · curriculum-grade · human-verified</span>
+    <div class="footer-right">
+      <a href="#">Research</a>
+      <a href="#">Benchmarks</a>
+      <a href="#">HuggingFace</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  function showTab(id, el) {
+    // Deactivate all tabs and panels
+    document.querySelectorAll('.bench-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.bench-panel').forEach(p => p.classList.remove('active'));
+    // Activate clicked
+    el.classList.add('active');
+    const panel = document.getElementById('panel-' + id);
+    if (panel) panel.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
